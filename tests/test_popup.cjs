@@ -63,9 +63,9 @@ assert.deepEqual([...defs.keys()].sort(),["myhs-popup-card","myhs-popup-editor"]
 const Popup=defs.get("myhs-popup-card"), p=new Popup();
 p._blatt=new Element("div");p._flaeche=new Element("myhs-popup-flaeche");p.isConnected=true;
 const toolbar={type:"custom:myhs-popup-toolbar-card",chips:[{native_control:"climate_value",entity:"climate.test"}]};
-p._c={hash:"#heizungtest",cards:[toolbar]};theme="1";p._syncPopupReference();
+p._hass={states:{"climate.test":{state:"heat"}}};p._c={hash:"#heizungtest",cards:[toolbar]};theme="1";p._syncPopupReference();
 assert(p._blatt.classList.contains("lx-temperature-detail"));assert.equal(p._flaeche.attributes["data-myhs-popup-kind"],"heating");assert.equal(p._blatt.attributes["data-myhs-popup-tint"],"orange");
-p._c={hash:"#klimatest",cards:[toolbar]};p._syncPopupReference();assert.equal(p._flaeche.attributes["data-myhs-popup-kind"],"climate");assert.equal(p._blatt.attributes["data-myhs-popup-tint"],"blue");
+p._c={hash:"#klimatest",cards:[toolbar]};p._syncPopupReference();assert.equal(p._flaeche.attributes["data-myhs-popup-kind"],"climate");assert.equal(p._blatt.attributes["data-myhs-popup-tint"],"blue");p._hass.states["climate.test"].state="off";p._syncPopupReference();assert.equal(p._blatt.attributes["data-myhs-popup-tint"],"none");
 p._c={hash:"#lichttest",cards:[{type:"custom:myhs-popup-toolbar-card",light_color_entity:"light.test"}]};p._hass={states:{"light.test":{state:"off"}}};p._syncPopupReference();assert.equal(p._blatt.attributes["data-myhs-popup-tint"],"none");
 p._hass.states["light.test"].state="on";p._syncPopupReference();assert.equal(p._blatt.attributes["data-myhs-popup-tint"],"yellow");
 const parts={};p._temperatureHero={querySelector:s=>parts[s]||=(new Element("span")),toggleAttribute:(k,v)=>parts[k]=v};p._c={hash:"#heizungtest",cards:[toolbar]};p._hass={states:{"climate.test":{state:"heat",attributes:{current_temperature:21.8,hvac_action:"idle"}}}};p._updateTemperatureHero();assert.equal(parts[".temp-whole"].textContent,"21");assert.equal(parts[".temp-fraction"].textContent,".8");assert.equal(parts[".temp-status"].textContent,"Heizung wartet");delete p._hass.states["climate.test"];p._updateTemperatureHero();assert.equal(parts[".temp-whole"].textContent,"–");assert.equal(parts[".temp-status"].textContent,"Nicht verfügbar");
