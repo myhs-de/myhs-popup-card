@@ -1,4 +1,4 @@
-/* MYHS Popup Card v1.0.3 – standalone popup runtime, shared registry, reference layouts */
+/* MYHS Popup Card v1.0.4 – standalone popup runtime, shared registry, reference layouts */
 /*
  * Vibration für die Buttons im Kopf der Bubble-Pop-ups (Mushroom-Chips): Mushroom vibriert beim
  * Schließen, Navigieren und bei Links nicht. Schalten und Aktionen meldet Home Assistant schon selbst.
@@ -233,6 +233,9 @@
   const istPopup = (c) => c?.type === "custom:myhs-popup-card";
   const detailKind = c => {
     const cards=c.cards||[], hash=String(c.hash||"");
+    // A configured native detail card is the source of the popup palette, not the old toolbar.
+    const native=cards.find(x=>x.type==="custom:myhs-thermal-detail-card"&&/^climate\./.test(x.entity||""));
+    if(native)return {kind:native.kind==="heating"||(!native.kind&&/^#heizung/i.test(hash))?"heating":"climate",entity:native.entity};
     const toolbar=cards.find(x=>x.type==="custom:myhs-popup-toolbar-card");
     const climate=toolbar?.chips?.find(x=>x.native_control==="climate_value" && /^climate\./.test(x.entity||""))?.entity;
     if (/^#heizung(?!zentral)/i.test(hash) && climate) return {kind:"heating",entity:climate};
@@ -640,7 +643,7 @@ st.textContent = ".card-overlay { inset: 0 0 auto auto !important; width: 44px !
       const g = this._flaeche.shadowRoot.querySelector(".bubble-cards-container");
       let section="";
       const detail=detailKind(this._c),thermal=["heating","climate"].includes(detail.kind);
-      const cards=this._c.cards||[],toolbar=thermal&&cards.find(c=>c.type==="custom:myhs-popup-toolbar-card"&&!c.toolbar_style);
+      const cards=this._c.cards||[],directThermal=cards.some(c=>c.type==="custom:myhs-thermal-detail-card"),toolbar=thermal&&!directThermal&&cards.find(c=>c.type==="custom:myhs-popup-toolbar-card"&&!c.toolbar_style);
       const slots=toolbar?toolbar.chips.map(c=>(c.type==="conditional"?c.chip:c)?.slot):[];
       const refToolbar=!!(thermal&&slots.length>=5&&["start","decrease","value","increase"].every((slot,i)=>slots[i]===slot)&&slots.slice(4).every(slot=>slot==="end"));
       const modeIndex=cards.findIndex((c,i)=>i>0&&/^custom:myhs-(?:custom|climate)-control-card$/.test(c.type||"")&&/^(modus|mode|modo)$/i.test(String(cards[i-1]?.heading||cards[i-1]?.title||"").trim())&&Array.isArray(c.tiles)&&c.tiles.length>0);
@@ -686,7 +689,7 @@ st.textContent = ".card-overlay { inset: 0 0 auto auto !important; width: 44px !
         masse();
         w.append(k);
         g.append(w);
-        if(header&&!nativeThermal)this._addTemperatureHero(g,c,refToolbar);
+        if(header&&!nativeThermal&&!directThermal)this._addTemperatureHero(g,c,refToolbar);
         if(!nativeThermal&&refToolbar&&c===toolbar&&logPath){
         const row=document.createElement("div"),label=document.createElement("div"),button=document.createElement("button"),arrow=document.createElement("ha-icon");
         row.className="myhs-thermal-log";label.className="myhs-thermal-log-label";label.textContent="Raumverlauf";
