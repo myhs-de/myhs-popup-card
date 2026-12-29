@@ -1,4 +1,4 @@
-/* MYHS Popup Card v1.0.6 – standalone popup runtime, shared registry, reference layouts */
+/* MYHS Popup Card v1.0.7 – standalone popup runtime, shared registry, reference layouts */
 /*
  * Vibration für die Buttons im Kopf der Bubble-Pop-ups (Mushroom-Chips): Mushroom vibriert beim
  * Schließen, Navigieren und bei Links nicht. Schalten und Aktionen meldet Home Assistant schon selbst.
@@ -143,6 +143,8 @@
 .lx-popup-reference.lx-temperature-detail .card.lx-mode-controls{--myhs-popup-mode-columns:3;--myhs-popup-mode-height:var(--myhs-thermal-mode-height,68px);--myhs-popup-mode-icon-size:28px;--myhs-popup-mode-padding:4px 5px;--myhs-popup-mode-gap:5px;}
 .lx-popup-reference.lx-temperature-detail .card.lx-heading{margin-top:0;}
 .lx-popup-reference.lx-climate-detail {--myhs-heating-accent:#0ba5f5;}
+.lx-popup-reference.lx-climate-detail[data-myhs-popup-tint="light_green"]{--myhs-heating-accent:var(--custom_light_green,#B9F542);--myhs-popup-reference-tint:radial-gradient(ellipse 58% 760px at 0 30%,rgba(var(--custom_rgb_light_green,185,245,66),.15),transparent 100%),radial-gradient(ellipse 50% 700px at 100% 32%,rgba(var(--custom_rgb_light_green,185,245,66),.07),transparent 100%);}
+.lx-popup-reference.lx-popup-light.lx-climate-detail[data-myhs-popup-tint="light_green"]{--myhs-popup-reference-tint:radial-gradient(ellipse 75% 730px at 0 31%,rgba(var(--custom_rgb_light_green,185,245,66),.16),transparent 100%),radial-gradient(ellipse 68% 700px at 100% 30%,rgba(var(--custom_rgb_light_green,185,245,66),.095),transparent 100%);}
 .lx-popup-reference.lx-climate-detail[data-myhs-popup-tint="blue"]{--myhs-popup-reference-tint:radial-gradient(ellipse 58% 760px at 0 30%,rgba(0,169,244,.15),transparent 100%),radial-gradient(ellipse 50% 700px at 100% 32%,rgba(116,164,92,.07),transparent 100%);}
 .lx-popup-reference.lx-popup-light.lx-climate-detail[data-myhs-popup-tint="blue"]{--myhs-popup-reference-tint:radial-gradient(ellipse 75% 730px at 0 31%,rgba(0,130,220,.16),transparent 100%),radial-gradient(ellipse 68% 700px at 100% 30%,rgba(116,164,92,.095),transparent 100%);}
 .lx-popup-reference.lx-temperature-detail .myhs-temperature-hero[data-reference-toolbar] .temp-status{display:none;}
@@ -235,7 +237,7 @@
     const cards=c.cards||[], hash=String(c.hash||"");
     // A configured native detail card is the source of the popup palette, not the old toolbar.
     const native=cards.find(x=>x.type==="custom:myhs-thermal-detail-card"&&/^climate\./.test(x.entity||""));
-    if(native)return {kind:native.kind==="heating"||(!native.kind&&/^#heizung/i.test(hash))?"heating":"climate",entity:native.entity};
+    if(native)return {kind:native.kind==="heating"||(!native.kind&&/^#heizung/i.test(hash))?"heating":"climate",entity:native.entity,native};
     const toolbar=cards.find(x=>x.type==="custom:myhs-popup-toolbar-card");
     const climate=toolbar?.chips?.find(x=>x.native_control==="climate_value" && /^climate\./.test(x.entity||""))?.entity;
     if (/^#heizung(?!zentral)/i.test(hash) && climate) return {kind:"heating",entity:climate};
@@ -587,7 +589,8 @@ st.textContent = ".card-overlay { inset: 0 0 auto auto !important; width: 44px !
       this._flaeche.setAttribute("data-myhs-popup-kind",ref?kind.kind:"standard");
       const st=this._hass?.states?.[kind.entity];
       const inactive=st && ["off","standby","unknown","unavailable"].includes(st.state);
-      const tint=kind.kind==="standard"?"legacy":!st||inactive?"none":kind.kind==="light"?"yellow":kind.kind==="heating"?"orange":"blue";
+      const fan=kind.kind==="climate"&&!inactive&&(st?.state==="fan_only"||!!(kind.native&&customElements.get("myhs-thermal-detail-card")?.isFanMode?.(kind.native,this._hass)));
+      const tint=kind.kind==="standard"?"legacy":!st||inactive?"none":kind.kind==="light"?"yellow":kind.kind==="heating"?"orange":fan?"light_green":"blue";
       this._blatt.setAttribute("data-myhs-popup-tint",ref?tint:"legacy");
       this._blatt.setAttribute("data-myhs-popup-device-off",String(!!(ref&&st?.state==="off")));
       this._updateTemperatureHero();
