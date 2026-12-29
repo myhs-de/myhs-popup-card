@@ -1,4 +1,4 @@
-/* MYHS Popup Card v1.0.4 – standalone popup runtime, shared registry, reference layouts */
+/* MYHS Popup Card v1.0.5 – standalone popup runtime, shared registry, reference layouts */
 /*
  * Vibration für die Buttons im Kopf der Bubble-Pop-ups (Mushroom-Chips): Mushroom vibriert beim
  * Schließen, Navigieren und bei Links nicht. Schalten und Aktionen meldet Home Assistant schon selbst.
@@ -831,33 +831,60 @@ st.textContent = ".card-overlay { inset: 0 0 auto auto !important; width: 44px !
     static getConfigElement() { return document.createElement("myhs-popup-editor"); }
   }
 
-  /* Editor: Adresse und Effekt */
+  /* Visual editor: load HA forms on demand; never replace the nested card list. */
+  let popupFormReady;
+  const loadPopupForm=()=>popupFormReady??=(async()=>{
+    if(customElements.get("ha-form"))return;
+    const helper=await window.loadCardHelpers();
+    const card=await helper.createCardElement({type:"button",entity:"sun.sun"});
+    await card.constructor.getConfigElement?.();
+    await customElements.whenDefined("ha-form");
+  })().catch(e=>{popupFormReady=undefined;throw e;});
   class MyhsPopupEditor extends HTMLElement {
-    setConfig(c) { this._c = c; this._bauen(); }
-    set hass(h) { this._hass = h; this._bauen(); }
-    connectedCallback() { this._bauen(); }
-    _melden(c) { this._c = c; this.dispatchEvent(new CustomEvent("config-changed", { bubbles: true, composed: true, detail: { config: c } })); }
-    _bauen() {
-      if (!this._c || !this._hass || !this.isConnected) return;
-      if (!this._form) {
-        this._form = document.createElement("ha-form");
-        this._form.computeLabel = (s) => ({ hash: "Adresse, z. B. #licht", effect: "Effekt beim Öffnen", popup_layout:"Layout",styles:"Eigene CSS-Stile" })[s.name] || s.name;
-        this._form.schema = [{ name: "hash", required: true, selector: { text: {} } },
-          { name: "effect", selector: { select: { mode: "dropdown", options: [{ value: "fade", label: "Einblenden" }, { value: "page", label: "Wie eine Unterseite" }, { value: "none", label: "Ohne" }] } } },
-          {name:"popup_layout",selector:{select:{options:[{value:"auto",label:"Automatisch"},{value:"standard",label:"Standard"},{value:"central",label:"Zentral-Liste"}]}}},
-          {name:"styles",selector:{text:{multiline:true}}}];
-        this._form.addEventListener("value-changed", (e) => { e.stopPropagation(); const input=e.detail.value,v={...this._c};
-          for(const k of ["hash","effect","popup_layout","styles"]){if(input[k]===undefined||input[k]===""||input[k]===null)delete v[k];else v[k]=input[k];}
-          if(v.effect==="fade")delete v.effect;if(v.popup_layout==="auto")delete v.popup_layout;
-          this._melden(v);this._bauen(); });
-        this.append(this._form);
-        const hinweis = document.createElement("p");
-        hinweis.style.cssText = "margin:16px 0 0;font-size:14px;opacity:.7";
-        hinweis.textContent = "Die Karten bearbeitest du direkt auf der Seite: im Bearbeiten-Modus das Pop-up antippen, dann klappt sein Inhalt wie ein Abschnitt auf.";
-        this.append(hinweis);
+    setConfig(c){this._c=c;this._bauen();}
+    set hass(h){this._hass=h;this._bauen();}
+    connectedCallback(){this._bauen();}
+    _melden(c){this._c=c;this.dispatchEvent(new CustomEvent("config-changed",{bubbles:true,composed:true,detail:{config:c}}));}
+    _schema(){
+      const group=(title,icon,schema)=>({type:"expandable",name:"",flatten:true,title,icon,schema});
+      return [{name:"hash",required:true,selector:{text:{}}},
+        group("Layout & Animation","mdi:view-dashboard-outline",[
+          {name:"popup_layout",selector:{select:{mode:"dropdown",options:[{value:"auto",label:"Automatisch"},{value:"standard",label:"Standard"},{value:"central",label:"Zentral-Liste"}]}}},
+          {name:"effect",selector:{select:{mode:"dropdown",options:[{value:"fade",label:"Einblenden"},{value:"page",label:"Wie eine Unterseite"},{value:"none",label:"Ohne"}]}}}
+        ]),
+        ...(this._c.styles?[group("Eigene Stile (Bestand)","mdi:code-tags",[{name:"styles",selector:{text:{multiline:true}}}])]:[])
+      ];
+    }
+    _data(){return {hash:this._c.hash,effect:this._c.effect||"fade",popup_layout:this._c.popup_layout||"auto",...(this._c.styles?{styles:this._c.styles}:{})};}
+    _changed(input){
+      const v={...this._c},shown=this._data();
+      for(const k of Object.keys(shown)){
+        if(JSON.stringify(input[k])===JSON.stringify(shown[k]))continue;
+        if(input[k]===undefined||input[k]===""||input[k]===null)delete v[k];else v[k]=input[k];
       }
-      this._form.hass = this._hass;
-      this._form.data = { hash: this._c.hash, effect: this._c.effect || "fade",popup_layout:this._c.popup_layout||"auto",styles:this._c.styles };
+      if(v.effect==="fade")delete v.effect;if(v.popup_layout==="auto")delete v.popup_layout;
+      if(JSON.stringify(v)!==JSON.stringify(this._c)){this._melden(v);this._bauen();}
+    }
+    async _bauen(){
+      if(!this._c||!this._hass||!this.isConnected)return;
+      if(!this._form){
+        try{await loadPopupForm();}catch(e){if(!this._notice){this._notice=document.createElement("p");this._notice.textContent="Der Home-Assistant-Editor konnte nicht geladen werden. Bitte erneut öffnen.";this.append(this._notice);}return;}
+        if(!this.isConnected)return;
+        this._notice?.remove();this._notice=undefined;
+        if(!this._form){
+          this._form=document.createElement("ha-form");
+          this._form.computeLabel=s=>({hash:"Popup-Adresse (#name)",effect:"Öffnungsanimation",popup_layout:"Layout",styles:"Vorhandene individuelle CSS-Stile"})[s.name]||s.title||s.name;
+          this._form.addEventListener("value-changed",e=>{e.stopPropagation();this._changed(e.detail.value);});
+          this.append(this._form);
+          this._note=document.createElement("p");
+          this._note.style.cssText="margin:16px 0 0;font-size:14px;color:var(--secondary-text-color)";
+          this.append(this._note);
+        }
+      }
+      const schema=this._schema(),sig=JSON.stringify(schema);
+      if(sig!==this._sig){this._sig=sig;this._form.schema=schema;}
+      this._form.hass=this._hass;this._form.data=this._data();
+      this._note.textContent=(this._c.cards?.length||0)+" Karten. Zum visuellen Bearbeiten des Inhalts das Pop-up im Dashboard-Bearbeitungsmodus öffnen.";
     }
   }
 
