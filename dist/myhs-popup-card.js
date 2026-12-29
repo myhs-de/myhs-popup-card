@@ -209,7 +209,11 @@
     if (/^#heizung(?!zentral)/i.test(hash) && climate) return {kind:"heating",entity:climate};
     if (/^#klima(?!zentral)/i.test(hash) && climate) return {kind:"climate",entity:climate};
     if (toolbar?.light_color_picker || toolbar?.light_color_entity || /^#licht(?!zentral)/i.test(hash)) return {kind:"light",entity:toolbar?.light_color_entity||toolbar?.chips?.find(x=>/^light\./.test(x.entity||""))?.entity};
-    if (/fernseh|medien|media|receiver/i.test(hash)) return {kind:"media"};
+    if (/fernseh|medien|media|receiver/i.test(hash)) {
+      const header=cards.find(x=>/header-card|topbar/.test(x.type||""));
+      const entity=header?.items?.find(x=>/^media_player\./.test(x.entity||""))?.entity||toolbar?.chips?.find(x=>/^media_player\./.test(x.entity||""))?.entity;
+      return {kind:"media",entity};
+    }
     return {kind:"standard"};
   };
 
@@ -550,7 +554,8 @@ st.textContent = ".card-overlay { inset: 0 0 auto auto !important; width: 44px !
       this._blatt.classList.toggle("lx-temperature-detail",ref && ["heating","climate"].includes(kind.kind));
       this._flaeche.setAttribute("data-myhs-popup-kind",ref?kind.kind:"standard");
       const st=this._hass?.states?.[kind.entity];
-      const tint=kind.kind==="light"?(st?.state==="off"?"none":"yellow"):kind.kind==="heating"?"orange":["climate","media"].includes(kind.kind)?"blue":"legacy";
+      const inactive=st && ["off","standby","unknown","unavailable"].includes(st.state);
+      const tint=kind.kind==="standard"?"legacy":!st||inactive?"none":kind.kind==="light"?"yellow":kind.kind==="heating"?"orange":"blue";
       this._blatt.setAttribute("data-myhs-popup-tint",ref?tint:"legacy");
       this._updateTemperatureHero();
       if (this._blatt.style.getPropertyValue("--myhs-loxone-reference") !== (ref ? "1" : "0")) this._blatt.style.setProperty("--myhs-loxone-reference", ref ? "1" : "0");
