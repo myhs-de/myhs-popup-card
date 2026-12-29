@@ -1,4 +1,4 @@
-/* MYHS Popup Card v1.0.1 – standalone popup runtime, shared registry, reference layouts */
+/* MYHS Popup Card v1.0.2 – standalone popup runtime, shared registry, reference layouts */
 /*
  * Vibration für die Buttons im Kopf der Bubble-Pop-ups (Mushroom-Chips): Mushroom vibriert beim
  * Schließen, Navigieren und bei Links nicht. Schalten und Aktionen meldet Home Assistant schon selbst.
@@ -129,19 +129,27 @@
 .lx-popup-reference.lx-temperature-detail {--myhs-popup-toolbar-font-size:20px;}
 .lx-popup-reference.lx-temperature-detail .bubble-pop-up-container{padding-bottom:max(12px,var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));}
 .lx-popup-reference.lx-temperature-detail .bubble-cards-container{min-height:0;gap:8px 12px;}
-.lx-popup-reference.lx-temperature-detail .card.lx-mode-controls{--myhs-popup-mode-columns:3;--myhs-popup-mode-height:clamp(72px,10dvh,94px);--myhs-popup-mode-icon-size:28px;--myhs-popup-mode-padding:4px 5px;--myhs-popup-mode-gap:5px;}
+.lx-popup-reference.lx-temperature-detail .card.lx-mode-controls{--myhs-popup-mode-columns:3;--myhs-popup-mode-height:clamp(66px,8.4dvh,80px);--myhs-popup-mode-icon-size:28px;--myhs-popup-mode-padding:4px 5px;--myhs-popup-mode-gap:5px;}
 .lx-popup-reference.lx-temperature-detail .card.lx-heading{margin-top:0;}
-.lx-popup-reference.lx-climate-detail {--myhs-heating-accent:#00a9f4;}
+.lx-popup-reference.lx-climate-detail {--myhs-heating-accent:#0ba5f5;}
+.lx-popup-reference.lx-climate-detail[data-myhs-popup-tint="blue"]{--myhs-popup-reference-tint:radial-gradient(ellipse 58% 760px at 0 30%,rgba(0,169,244,.15),transparent 100%),radial-gradient(ellipse 50% 700px at 100% 32%,rgba(116,164,92,.07),transparent 100%);}
+.lx-popup-reference.lx-popup-light.lx-climate-detail[data-myhs-popup-tint="blue"]{--myhs-popup-reference-tint:radial-gradient(ellipse 75% 730px at 0 31%,rgba(0,130,220,.16),transparent 100%),radial-gradient(ellipse 68% 700px at 100% 30%,rgba(116,164,92,.095),transparent 100%);}
+.lx-popup-reference.lx-temperature-detail .myhs-temperature-hero[data-reference-toolbar] .temp-status{display:none;}
+.lx-popup-reference.lx-temperature-detail .myhs-thermal-log{grid-column:1/-1;display:grid;gap:7px;margin-top:3px;}
+.myhs-thermal-log{display:none;}
+.myhs-thermal-log-label{font-size:14px;color:var(--primary-text-color);}
+.myhs-thermal-log button{display:flex;align-items:center;justify-content:space-between;width:100%;height:48px;padding:0 16px;border:0;border-radius:14px;background:var(--myhs-lx-popup-card-surface,var(--ha-card-background));color:var(--primary-text-color);font:inherit;font-size:16px;text-align:left;cursor:pointer;}
+@media(max-height:790px){.lx-popup-reference.lx-temperature-detail .myhs-thermal-log button{height:42px;}.lx-popup-reference.lx-temperature-detail .card.lx-mode-controls{--myhs-popup-mode-height:64px;}}
 .lx-popup-reference.lx-light-detail[data-myhs-popup-device-off="true"] .card.lx-light-scenes {--myhs-popup-selected-surface:var(--myhs-lx-popup-card-surface);--myhs-popup-selected-ink:var(--primary-text-color);--myhs-popup-selected-icon:var(--primary-text-color);}
 .lx-popup-reference.lx-light-detail[data-myhs-popup-device-off="true"] {--myhs-popup-power-ink:color-mix(in srgb,var(--primary-text-color) 45%,transparent);}
 .myhs-temperature-hero {display:none;}
-.lx-popup-reference.lx-temperature-detail .myhs-temperature-hero {display:block;grid-column:1/-1;min-width:0;margin-top:-3px;}
+.lx-popup-reference.lx-temperature-detail .myhs-temperature-hero {display:block;grid-column:1/-1;min-width:0;margin-top:1px;}
 .myhs-temperature-hero .temp-room {text-align:center;font-size:15px;line-height:20px;color:var(--secondary-text-color);}
 /* Fixed grid tracks prevent the degree and decimal from enlarging the row. The decimal shares the digit baseline. */
-.myhs-temperature-hero .temp-reading {--temp-size:120px;display:grid;grid-template-columns:max-content max-content;grid-template-rows:calc(var(--temp-size)/2) calc(var(--temp-size)/2);align-items:start;color:var(--myhs-heating-accent,#ff7d30);font-variant-numeric:tabular-nums;line-height:1;font-size:var(--temp-size);font-weight:400;margin:2px 0 16px;height:var(--temp-size);}
+.myhs-temperature-hero .temp-reading {--temp-size:120px;display:grid;grid-template-columns:max-content max-content;grid-template-rows:calc(var(--temp-size)/2) calc(var(--temp-size)/2);align-items:start;color:var(--myhs-heating-accent,#ff7d30);font-variant-numeric:tabular-nums;line-height:1;font-size:var(--temp-size);font-weight:400;margin:2px 0 10px;height:var(--temp-size);}
 .myhs-temperature-hero .temp-whole {grid-row:1/3;grid-column:1;line-height:var(--temp-size);letter-spacing:-.045em;}
 .myhs-temperature-hero .temp-fraction {grid-column:2;grid-row:2;font-size:48px;line-height:48px;align-self:end;margin-bottom:12px;opacity:.65;letter-spacing:-.04em;}
-.myhs-temperature-hero .temp-degree {grid-column:2;grid-row:1;align-self:start;margin:12px 0 0 4px;font-size:0;}
+.myhs-temperature-hero .temp-degree {grid-column:2;grid-row:1;align-self:start;margin:22px 0 0 4px;font-size:0;}
 .myhs-temperature-hero .temp-degree:not(:empty)::before{content:"";display:block;width:32px;height:32px;box-sizing:border-box;border:6px solid currentColor;border-radius:50%;}
 .myhs-temperature-hero .temp-status {border-radius:8px;padding:0 12px;display:inline-flex;gap:8px;align-items:center;min-height:41px;font-size:14px;font-weight:600;background:color-mix(in srgb,var(--myhs-heating-accent,#ff7d30) 16%,transparent);color:var(--myhs-heating-accent,#ff7d30);}
 .myhs-temperature-hero[data-inactive] .temp-reading,.myhs-temperature-hero[data-inactive] .temp-status {color:var(--secondary-text-color);}
@@ -606,10 +614,11 @@ st.textContent = ".card-overlay { inset: 0 0 auto auto !important; width: 44px !
       hero.toggleAttribute("data-inactive",!available||st.state==="off");
     }
 
-    _addTemperatureHero(g,c) {
+    _addTemperatureHero(g,c,referenceToolbar) {
       if (!["heating","climate"].includes(detailKind(this._c).kind)) return;
       const hero=this._temperatureHero=document.createElement("div");
       hero.className="myhs-temperature-hero";
+      if(referenceToolbar)hero.setAttribute("data-reference-toolbar","");
       hero.innerHTML='<div class="temp-room"></div><div class="temp-reading" aria-label="Aktuelle Temperatur"><span class="temp-whole"></span><span class="temp-degree"></span><span class="temp-fraction"></span></div><div class="temp-status"></div>';
       hero.querySelector(".temp-room").textContent=String(c.title||"").replace(/^(Heizung|Klima)\s*/i,"");
       g.append(hero);this._updateTemperatureHero();
@@ -619,6 +628,12 @@ st.textContent = ".card-overlay { inset: 0 0 auto auto !important; width: 44px !
       if (!this._flaeche || this._teile) return;
       const g = this._flaeche.shadowRoot.querySelector(".bubble-cards-container");
       let section="";
+      const detail=detailKind(this._c),thermal=["heating","climate"].includes(detail.kind);
+      const cards=this._c.cards||[],toolbar=thermal&&cards.find(c=>c.type==="custom:myhs-popup-toolbar-card"&&!c.toolbar_style);
+      const slots=toolbar?toolbar.chips.map(c=>(c.type==="conditional"?c.chip:c)?.slot):[];
+      const refToolbar=!!(thermal&&slots.length>=5&&["start","decrease","value","increase"].every((slot,i)=>slots[i]===slot)&&slots.slice(4).every(slot=>slot==="end"));
+      const modeTiles=refToolbar?cards.filter(c=>/^custom:myhs-(?:custom|climate)-control-card$/.test(c.type||"")).flatMap(c=>c.tiles||[]).filter(t=>t.active_when):[];
+      const logPath=refToolbar&&cards.find(c=>/header-card|topbar/.test(c.type||""))?.items?.find(i=>i.tap_action?.action==="navigate"&&/^#[\w-]+log$/i.test(i.tap_action.navigation_path||""))?.tap_action?.navigation_path;
       this._teile = (this._c.cards || []).filter((c) => !istPopup(c)).map((c) => {
         const w = document.createElement("div"), k = document.createElement("hui-card");
         w.className = "card";
@@ -645,16 +660,22 @@ st.textContent = ".card-overlay { inset: 0 0 auto auto !important; width: 44px !
         k.hass = this._hass;
         k.layout = "grid";
         k.preview = false;
-        k.config = c;
+        k.config = refToolbar&&c===toolbar?{...c,thermal_detail:{kind:detail.kind,modes:modeTiles.map(t=>({name:t.name,entity:t.entity,active_when:t.active_when}))}}:c;
         k.addEventListener("card-updated", masse);
         k.load?.();
         masse();
         w.append(k);
         g.append(w);
-        if(header)this._addTemperatureHero(g,c);
+        if(header)this._addTemperatureHero(g,c,refToolbar);
         requestAnimationFrame(masse);
         return k;
       });
+      if(logPath){
+        const row=document.createElement("div"),label=document.createElement("div"),button=document.createElement("button"),arrow=document.createElement("ha-icon");
+        row.className="myhs-thermal-log";label.className="myhs-thermal-log-label";label.textContent="Raumverlauf";
+        button.type="button";button.textContent="Aktivitätsprotokoll";arrow.setAttribute("icon","mdi:chevron-right");button.append(arrow);
+        button.addEventListener("click",()=>{window.location.hash=logPath;});row.append(label,button);g.append(row);
+      }
     }
 
     _abbauen() {
