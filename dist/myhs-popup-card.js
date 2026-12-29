@@ -1,4 +1,4 @@
-/* MYHS Popup Card v1.0.5 – standalone popup runtime, shared registry, reference layouts */
+/* MYHS Popup Card v1.0.6 – standalone popup runtime, shared registry, reference layouts */
 /*
  * Vibration für die Buttons im Kopf der Bubble-Pop-ups (Mushroom-Chips): Mushroom vibriert beim
  * Schließen, Navigieren und bei Links nicht. Schalten und Aktionen meldet Home Assistant schon selbst.
@@ -606,6 +606,9 @@ st.textContent = ".card-overlay { inset: 0 0 auto auto !important; width: 44px !
       if (typeof this._c.styles === "string" && !/\$\{/.test(this._c.styles)) { const st = document.createElement("style"); st.textContent = this._c.styles; s.append(st); }
       s.querySelector(".hinten").addEventListener("click", () => history.back());
       this._blatt = s.querySelector("#root");
+      if(this._c.neutral_icons===true){
+        for(const key of ["--card-mod-icon-color","--icon-color","--state-icon-color","--tile-color","--bubble-icon-color"])this._blatt.style.setProperty(key,"var(--text-color)","important");
+      }
       this._blatt.classList.toggle("lx-audio-screen", (this._c.cards||[]).some(c=>c.type==="custom:myhs-audio-player-card"));
       this._rolle = s.querySelector(".bubble-pop-up-container");
       (this._root || document.body).append(f);
@@ -849,19 +852,20 @@ st.textContent = ".card-overlay { inset: 0 0 auto auto !important; width: 44px !
       const group=(title,icon,schema)=>({type:"expandable",name:"",flatten:true,title,icon,schema});
       return [{name:"hash",required:true,selector:{text:{}}},
         group("Layout & Animation","mdi:view-dashboard-outline",[
+          {name:"neutral_icons",selector:{boolean:{}}},
           {name:"popup_layout",selector:{select:{mode:"dropdown",options:[{value:"auto",label:"Automatisch"},{value:"standard",label:"Standard"},{value:"central",label:"Zentral-Liste"}]}}},
           {name:"effect",selector:{select:{mode:"dropdown",options:[{value:"fade",label:"Einblenden"},{value:"page",label:"Wie eine Unterseite"},{value:"none",label:"Ohne"}]}}}
         ])
       ];
     }
-    _data(){return {hash:this._c.hash,effect:this._c.effect||"fade",popup_layout:this._c.popup_layout||"auto"};}
+    _data(){return {hash:this._c.hash,effect:this._c.effect||"fade",popup_layout:this._c.popup_layout||"auto",neutral_icons:this._c.neutral_icons===true};}
     _changed(input){
       const v={...this._c},shown=this._data();
       for(const k of Object.keys(shown)){
         if(JSON.stringify(input[k])===JSON.stringify(shown[k]))continue;
         if(input[k]===undefined||input[k]===""||input[k]===null)delete v[k];else v[k]=input[k];
       }
-      if(v.effect==="fade")delete v.effect;if(v.popup_layout==="auto")delete v.popup_layout;
+      if(v.effect==="fade")delete v.effect;if(v.popup_layout==="auto")delete v.popup_layout;if(v.neutral_icons===false)delete v.neutral_icons;
       if(JSON.stringify(v)!==JSON.stringify(this._c)){this._melden(v);this._bauen();}
     }
     async _bauen(){
@@ -872,7 +876,7 @@ st.textContent = ".card-overlay { inset: 0 0 auto auto !important; width: 44px !
         this._notice?.remove();this._notice=undefined;
         if(!this._form){
           this._form=document.createElement("ha-form");
-          this._form.computeLabel=s=>({hash:"Popup-Adresse (#name)",effect:"Öffnungsanimation",popup_layout:"Layout"})[s.name]||s.title||s.name;
+          this._form.computeLabel=s=>({hash:"Popup-Adresse (#name)",effect:"Öffnungsanimation",popup_layout:"Layout",neutral_icons:"Symbole in Textfarbe"})[s.name]||s.title||s.name;
           this._form.addEventListener("value-changed",e=>{e.stopPropagation();this._changed(e.detail.value);});
           this.append(this._form);
           this._note=document.createElement("p");
