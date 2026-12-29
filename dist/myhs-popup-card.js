@@ -1,4 +1,4 @@
-/* MYHS Popup Card v1.0.0 – standalone popup runtime, shared registry, reference layouts */
+/* MYHS Popup Card v1.0.1 – standalone popup runtime, shared registry, reference layouts */
 /*
  * Vibration für die Buttons im Kopf der Bubble-Pop-ups (Mushroom-Chips): Mushroom vibriert beim
  * Schließen, Navigieren und bei Links nicht. Schalten und Aktionen meldet Home Assistant schon selbst.
@@ -72,7 +72,7 @@
   --ha-card-border-width:0px;--ha-card-border-radius:14px;--ha-card-box-shadow:none;
   /* Detail sizes use the same scale as the reference phone, with a desktop cap. */
   --myhs-popup-row-height:65px;--myhs-popup-row-radius:14px;--myhs-popup-action-size:var(--myhs-card-control-size,44px);--myhs-popup-two-line-height:72px;
-  --myhs-popup-scene-height:140px;--myhs-popup-scene-radius:20px;
+  --myhs-popup-scene-height:128px;--myhs-popup-scene-radius:20px;
   --myhs-popup-button-fill:rgba(0,0,0,.26);--myhs-popup-add-fill:rgba(255,255,255,.08);
   --myhs-popup-selected-neutral:rgba(255,255,255,.16);--myhs-popup-header-button:rgba(255,255,255,.05);
   --myhs-popup-section-text:var(--myhs-popup-reference-heading-dark,#888);
@@ -125,21 +125,31 @@
 .lx-popup-reference {--myhs-popup-heading-inset:8px;--myhs-popup-row-text-inset:8px;--myhs-popup-narrow-control-height:84px;}
  .lx-popup-reference.lx-light-detail {--myhs-popup-selected-surface:linear-gradient(180deg,#55523f,#605b43 48%,#4a493d);--myhs-popup-selected-ink:#fff;}
 .lx-popup-reference.lx-popup-light.lx-light-detail {--myhs-popup-selected-surface:linear-gradient(180deg,#29261a,#36331e 48%,#242319);--myhs-popup-selected-ink:#fff;}
+/* Keep the top of the original thermal detail; compact only the extra user-defined mode section. */
 .lx-popup-reference.lx-temperature-detail {--myhs-popup-toolbar-font-size:20px;}
+.lx-popup-reference.lx-temperature-detail .bubble-pop-up-container{padding-bottom:max(12px,var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));}
+.lx-popup-reference.lx-temperature-detail .bubble-cards-container{min-height:0;gap:8px 12px;}
+.lx-popup-reference.lx-temperature-detail .card.lx-mode-controls{--myhs-popup-mode-columns:3;--myhs-popup-mode-height:clamp(72px,10dvh,94px);--myhs-popup-mode-icon-size:28px;--myhs-popup-mode-padding:4px 5px;--myhs-popup-mode-gap:5px;}
+.lx-popup-reference.lx-temperature-detail .card.lx-heading{margin-top:0;}
 .lx-popup-reference.lx-climate-detail {--myhs-heating-accent:#00a9f4;}
+.lx-popup-reference.lx-light-detail[data-myhs-popup-device-off="true"] .card.lx-light-scenes {--myhs-popup-selected-surface:var(--myhs-lx-popup-card-surface);--myhs-popup-selected-ink:var(--primary-text-color);--myhs-popup-selected-icon:var(--primary-text-color);}
+.lx-popup-reference.lx-light-detail[data-myhs-popup-device-off="true"] {--myhs-popup-power-ink:color-mix(in srgb,var(--primary-text-color) 45%,transparent);}
 .myhs-temperature-hero {display:none;}
-.lx-popup-reference.lx-temperature-detail .myhs-temperature-hero {display:block;grid-column:1/-1;min-width:0;}
-.myhs-temperature-hero .temp-room {text-align:center;font-size:15px;color:var(--secondary-text-color);}
-.myhs-temperature-hero .temp-reading {display:grid;grid-template-columns:max-content max-content;grid-template-rows:1fr 1fr;align-items:start;color:var(--myhs-heating-accent,#ff7c2d);font-variant-numeric:tabular-nums;line-height:1;font-size:108px;font-weight:400;margin:14px 0 24px;min-height:110px;}
-.myhs-temperature-hero .temp-whole {grid-row:1/3;grid-column:1;}
-.myhs-temperature-hero .temp-fraction {grid-column:2;grid-row:2;font-size:44px;align-self:end;margin-bottom:7px;opacity:.65;}
-.myhs-temperature-hero .temp-degree {grid-column:2;grid-row:1;font-size:58px;line-height:1;align-self:start;margin-top:8px;}
-.myhs-temperature-hero .temp-status {border-radius:8px;padding:12px;display:inline-flex;gap:8px;align-items:center;font-size:14px;font-weight:600;background:color-mix(in srgb,var(--myhs-heating-accent,#ff7c2d) 16%,transparent);color:var(--myhs-heating-accent,#ff7c2d);}
+.lx-popup-reference.lx-temperature-detail .myhs-temperature-hero {display:block;grid-column:1/-1;min-width:0;margin-top:-3px;}
+.myhs-temperature-hero .temp-room {text-align:center;font-size:15px;line-height:20px;color:var(--secondary-text-color);}
+/* Fixed grid tracks prevent the degree and decimal from enlarging the row. The decimal shares the digit baseline. */
+.myhs-temperature-hero .temp-reading {--temp-size:120px;display:grid;grid-template-columns:max-content max-content;grid-template-rows:calc(var(--temp-size)/2) calc(var(--temp-size)/2);align-items:start;color:var(--myhs-heating-accent,#ff7d30);font-variant-numeric:tabular-nums;line-height:1;font-size:var(--temp-size);font-weight:400;margin:2px 0 16px;height:var(--temp-size);}
+.myhs-temperature-hero .temp-whole {grid-row:1/3;grid-column:1;line-height:var(--temp-size);letter-spacing:-.045em;}
+.myhs-temperature-hero .temp-fraction {grid-column:2;grid-row:2;font-size:48px;line-height:48px;align-self:end;margin-bottom:12px;opacity:.65;letter-spacing:-.04em;}
+.myhs-temperature-hero .temp-degree {grid-column:2;grid-row:1;align-self:start;margin:12px 0 0 4px;font-size:0;}
+.myhs-temperature-hero .temp-degree:not(:empty)::before{content:"";display:block;width:32px;height:32px;box-sizing:border-box;border:6px solid currentColor;border-radius:50%;}
+.myhs-temperature-hero .temp-status {border-radius:8px;padding:0 12px;display:inline-flex;gap:8px;align-items:center;min-height:41px;font-size:14px;font-weight:600;background:color-mix(in srgb,var(--myhs-heating-accent,#ff7d30) 16%,transparent);color:var(--myhs-heating-accent,#ff7d30);}
 .myhs-temperature-hero[data-inactive] .temp-reading,.myhs-temperature-hero[data-inactive] .temp-status {color:var(--secondary-text-color);}
-@media (max-width:350px) {.myhs-temperature-hero .temp-reading{font-size:86px;min-height:90px;}.myhs-temperature-hero .temp-fraction{font-size:36px;}.myhs-temperature-hero .temp-degree{font-size:44px;}}
+.myhs-temperature-hero[data-inactive] .temp-status {background:var(--myhs-popup-toolbar-surface,var(--myhs-popup-button-fill));}
+@media (max-height:780px),(max-width:350px){.myhs-temperature-hero .temp-reading{--temp-size:96px;margin-bottom:10px;}.myhs-temperature-hero .temp-fraction{font-size:38px;line-height:38px;margin-bottom:9px;}.myhs-temperature-hero .temp-degree:not(:empty)::before{width:26px;height:26px;border-width:5px;}.lx-popup-reference.lx-temperature-detail .card.lx-mode-controls{--myhs-popup-mode-height:72px;}}
 /* Central pages use the same detail palette and controls, with a more spacious list rhythm. */
 .bubble-pop-up.lx-popup-reference.myhs-central-popup {
-  --myhs-popup-scene-height:140px;
+  --myhs-popup-scene-height:128px;
   --myhs-popup-scene-narrow-height:104px;
 }
 .lx-popup-reference.myhs-central-popup .bubble-cards-container {
@@ -557,6 +567,7 @@ st.textContent = ".card-overlay { inset: 0 0 auto auto !important; width: 44px !
       const inactive=st && ["off","standby","unknown","unavailable"].includes(st.state);
       const tint=kind.kind==="standard"?"legacy":!st||inactive?"none":kind.kind==="light"?"yellow":kind.kind==="heating"?"orange":"blue";
       this._blatt.setAttribute("data-myhs-popup-tint",ref?tint:"legacy");
+      this._blatt.setAttribute("data-myhs-popup-device-off",String(!!(ref&&st?.state==="off")));
       this._updateTemperatureHero();
       if (this._blatt.style.getPropertyValue("--myhs-loxone-reference") !== (ref ? "1" : "0")) this._blatt.style.setProperty("--myhs-loxone-reference", ref ? "1" : "0");
       // A guest or view-local theme may not be inherited by the overlay sibling. Transfer the reference flag.
@@ -607,11 +618,16 @@ st.textContent = ".card-overlay { inset: 0 0 auto auto !important; width: 44px !
     _fuellen() {
       if (!this._flaeche || this._teile) return;
       const g = this._flaeche.shadowRoot.querySelector(".bubble-cards-container");
+      let section="";
       this._teile = (this._c.cards || []).filter((c) => !istPopup(c)).map((c) => {
         const w = document.createElement("div"), k = document.createElement("hui-card");
         w.className = "card";
         const heading=c.type==="heading"||c.type==="custom:myhs-heading-card";
         const header=/header-card|topbar/.test(c.type||"");
+        if(heading)section=String(c.heading||c.title||"").trim().toLowerCase();
+        const controls=/^custom:myhs-(?:custom|light|climate)-control-card$/.test(c.type||"");
+        w.classList.toggle("lx-mode-controls",controls&&/^(modus|mode|modo)$/.test(section));
+        w.classList.toggle("lx-light-scenes",controls&&/^(stimmungen|atmosfere|szenen|scenes)$/.test(section));
         w.classList.toggle("lx-heading", heading);
         w.classList.toggle("lx-custom-heading",c.type==="custom:myhs-heading-card");
         w.classList.toggle("lx-header",header);
