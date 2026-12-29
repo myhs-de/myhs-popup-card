@@ -851,11 +851,10 @@ st.textContent = ".card-overlay { inset: 0 0 auto auto !important; width: 44px !
         group("Layout & Animation","mdi:view-dashboard-outline",[
           {name:"popup_layout",selector:{select:{mode:"dropdown",options:[{value:"auto",label:"Automatisch"},{value:"standard",label:"Standard"},{value:"central",label:"Zentral-Liste"}]}}},
           {name:"effect",selector:{select:{mode:"dropdown",options:[{value:"fade",label:"Einblenden"},{value:"page",label:"Wie eine Unterseite"},{value:"none",label:"Ohne"}]}}}
-        ]),
-        ...(this._c.styles?[group("Eigene Stile (Bestand)","mdi:code-tags",[{name:"styles",selector:{text:{multiline:true}}}])]:[])
+        ])
       ];
     }
-    _data(){return {hash:this._c.hash,effect:this._c.effect||"fade",popup_layout:this._c.popup_layout||"auto",...(this._c.styles?{styles:this._c.styles}:{})};}
+    _data(){return {hash:this._c.hash,effect:this._c.effect||"fade",popup_layout:this._c.popup_layout||"auto"};}
     _changed(input){
       const v={...this._c},shown=this._data();
       for(const k of Object.keys(shown)){
@@ -873,7 +872,7 @@ st.textContent = ".card-overlay { inset: 0 0 auto auto !important; width: 44px !
         this._notice?.remove();this._notice=undefined;
         if(!this._form){
           this._form=document.createElement("ha-form");
-          this._form.computeLabel=s=>({hash:"Popup-Adresse (#name)",effect:"Öffnungsanimation",popup_layout:"Layout",styles:"Vorhandene individuelle CSS-Stile"})[s.name]||s.title||s.name;
+          this._form.computeLabel=s=>({hash:"Popup-Adresse (#name)",effect:"Öffnungsanimation",popup_layout:"Layout"})[s.name]||s.title||s.name;
           this._form.addEventListener("value-changed",e=>{e.stopPropagation();this._changed(e.detail.value);});
           this.append(this._form);
           this._note=document.createElement("p");
